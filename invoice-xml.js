@@ -21,7 +21,6 @@ const TCGP_LIST = [
     {mst:"0101360697", name:"BKAV", keywords:"bkav ehoadon"},
     {mst:"0100684378", name:"VNPT", keywords:"vnpt invoice"},
     {mst:"0108212803", name:"VNPT 2", keywords:"vnpt invoice"},
-    {mst:"0105958921", name:"ITT", keywords:"itt invoice cloudinvoice"},
     {mst:"0100109106", name:"Viettel", keywords:"viettel sinvoice vinvoice"},
     {mst:"0100686209", name:"MobiFone", keywords:"mobi mobifone invoice"},
     {mst:"0101300842", name:"Thái Sơn", keywords:"thai son einvoice"},
@@ -96,6 +95,7 @@ const TCGP_LIST = [
     {mst:"0301448733", name:"Lạc Việt", keywords:"lac viet accnet"},
     {mst:"0104908371", name:"ACMAN", keywords:"acman"},
     {mst:"0104614692", name:"IDOC", keywords:"idoc hoadontvan"},
+    {mst:"0105958921", name:"ITT", keywords:"itt invoice cloudinvoice"},
     {mst:"0106777621", name:"NDTV", keywords:"ndtv hoadontvan"},
     {mst:"0106870211", name:"ICORP", keywords:"icorp vietinvoice"},
     {mst:"0303549303", name:"Kim Tự Tháp", keywords:"kim tu thap einvoices"},
@@ -422,15 +422,6 @@ else if (MSTTCGP === "VNPT_BACK" ||["0100684378","0108212803"].includes(MSTTCGP)
   }
 } 
 
-else if (MSTTCGP === "0105958921") { // ITT
-  // ITT thay đổi tên gợi nhớ
-  const sub = (typeof ITT_SUBDOMAIN !== "undefined" && ITT_SUBDOMAIN[MSTNBan])
-    ? ITT_SUBDOMAIN[MSTNBan]
-    : MSTNBan;
-  add(`- Mã tra cứu: ${MaTCHdon || MCCQT}`);add(`<br>`);
-  add(`- `);add(`https://${sub}.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
-}
-
 else if(MSTTCGP==="0100109106"){ // Viettel
   add(`- Mã tra cứu: ${MaTCHdon}`);add(`<br>`);
   add(`- `);add(`https://vinvoice.viettel.vn/utilities/invoice-search?masothue=${MSTNBan}&matracuu=${MaTCHdon}`);add(`<br>`);
@@ -742,6 +733,16 @@ else if(MSTTCGP==="0104614692") { // IDOC
   add(`- Mã tra cứu: ${MaTCHdon}`);add(`<br>`);
   add(`- `);add(`https://hoadontvan.com/TraCuu?invoiceCode=${MaTCHdon}`);add(`<br>`);
   }
+
+else if (MSTTCGP === "0105958921") { // ITT
+  // ITT thay đổi tên gợi nhớ
+  const sub = (typeof ITT_SUBDOMAIN !== "undefined" && ITT_SUBDOMAIN[MSTNBan])
+    ? ITT_SUBDOMAIN[MSTNBan]
+    : MSTNBan;
+  add(`- Mã tra cứu: ${MaTCHdon || MCCQT}`);add(`<br>`);
+  add(`- `);add(`https:tracuu.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
+  add(`- `);add(`https://${sub}.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
+}
 
 else if(MSTTCGP==="0106777621") { // NDTV
   add(`- Mã tra cứu: ${MaTCHdon}`);add(`<br>`);
