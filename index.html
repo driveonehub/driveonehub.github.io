@@ -339,6 +339,7 @@ const TCGP_LIST = [
     {mst:"0101360697", name:"BKAV", keywords:"bkav ehoadon"},
     {mst:"0100684378", name:"VNPT", keywords:"vnpt invoice"},
     {mst:"0108212803", name:"VNPT 2", keywords:"vnpt invoice"},
+    {mst:"0105958921", name:"ITT", keywords:"itt invoice cloudinvoice"},
     {mst:"0100109106", name:"Viettel", keywords:"viettel sinvoice vinvoice"},
     {mst:"0100686209", name:"MobiFone", keywords:"mobi mobifone invoice"},
     {mst:"0101300842", name:"Thái Sơn", keywords:"thai son einvoice"},
@@ -739,7 +740,16 @@ else if (MSTTCGP === "VNPT_BACK" ||["0100684378","0108212803"].includes(MSTTCGP)
   }
 } 
 
- else if(MSTTCGP==="0100109106"){ // Viettel
+else if (MSTTCGP === "0105958921") { // ITT
+  // ITT thay đổi tên gợi nhớ
+  const sub = (typeof ITT_SUBDOMAIN !== "undefined" && ITT_SUBDOMAIN[MSTNBan])
+    ? ITT_SUBDOMAIN[MSTNBan]
+    : MSTNBan;
+  add(`- Mã tra cứu: ${MaTCHdon || MCCQT}`);add(`<br>`);
+  add(`- `);add(`https://${sub}.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
+}
+
+else if(MSTTCGP==="0100109106"){ // Viettel
   add(`- Mã tra cứu: ${MaTCHdon}`);add(`<br>`);
   add(`- `);add(`https://vinvoice.viettel.vn/utilities/invoice-search?masothue=${MSTNBan}&matracuu=${MaTCHdon}`);add(`<br>`);
   add(`- `);add(`https://sinvoice.viettel.vn/tracuuhoadon/?sup=${MSTNBan}&reserv=${MaTCHdon}`);add(`<br>`);
