@@ -740,7 +740,7 @@ else if (MSTTCGP === "0105958921") { // ITT
     ? ITT_SUBDOMAIN[MSTNBan]
     : MSTNBan;
   add(`- Mã tra cứu: ${MaTCHdon || MCCQT}`);add(`<br>`);
-  add(`- `);add(`https:tracuu.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
+  add(`- `);add(`https://tracuu.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
   add(`- `);add(`https://${sub}.cloudinvoice.vn/?invoiceCode=${MaTCHdon|| MCCQT}`);add(`<br>`);
 }
 
