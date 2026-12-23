@@ -346,7 +346,7 @@ function SafeLink(url, text='xem file'){
 function render(data){
   tb.innerHTML='';
   if(!data.length){
-    const colspan = source.value === 'Tax' ? 9 : 10;
+    const colspan = source.value === 'tax' ? 9 : 10;
     tb.innerHTML=`<tr><td colspan="${colspan}">Không có dữ liệu</td></tr>`;
     document.querySelector('tfoot').style.display = 'none'; // Ẩn dòng tổng nếu không có dữ liệu
     return;
