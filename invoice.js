@@ -29,7 +29,7 @@ function getColumnIndexes(headers, group) {
     map.Fkey      = idx('Fkey/ ID');
     map.Linkview  = idx('Link xem hóa đơn');
     map.Nhaplieu  = idx('Ngày lập (check)');
-  } else {
+  } else if (group === 'DR') {
     map.Noido     = idx('Nối');
     map.Nlap      = idx('Ngày lập');
     map.TenKH     = idx('Tên người mua/Tên người nhận hàng');
@@ -41,7 +41,18 @@ function getColumnIndexes(headers, group) {
     map.Fkey      = idx('Fkey/ ID');
     map.Linkview  = idx('Link xem hóa đơn');
     map.Nhaplieu  = idx('Ngày lập (check)');
-  }
+  } else if (group === 'TAX') {
+    map.MaGD       = idx('Mã giao dịch');
+    map.ToKhai     = idx('Tờ khai/Phụ lục');
+    map.KyThue     = idx('Kỳ tính thuế');
+    map.LoaiTK     = idx('Loại tờ khai');
+    map.LanNop     = idx('Lần nộp');
+    map.LanBS      = idx('Lần bổ sung');
+    map.NgayNop    = idx('Ngày nộp');
+    map.Trangthai  = idx('Tiến trình giải quyết hồ sơ (Trạng thái)');
+    map.LinkDuPhong = idx('Link dự phòng');
+}
+
   return map;
 }
   
@@ -78,6 +89,11 @@ function parseCSV(t){
 function getYear(v){
   const m=v?.match(/(19|20)\d{2}/);
   return m?m[0]:null;
+}
+function getTaxYear(v) {
+  if (!v) return null;
+  const matches = String(v).match(/\d{4}/g);
+  return matches ? matches[matches.length - 1] : null;
 }
 
 /* 🔧 SỬA DUY NHẤT CHO DR */
@@ -162,7 +178,8 @@ function parseNumber(val){
 ======================= */
 const TABLE_HEADER={
   DV:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Check','Web tra cứu','ID/Fkey','Xem','✔'],
-  DR:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Web','ID/Fkey','Công trình','Xem','✔']
+  DR:['MST-KH-Số hóa đơn','Ngày','Tên khách hàng','Tổng tiền','Trạng thái','Web','ID/Fkey','Công trình','Xem','✔'],
+  TAX:['Mã giao dịch','Tờ khai/Phụ lục','Kỳ tính thuế','Loại tờ khai','Lần nộp','Lần bổ sung','Ngày nộp','Trạng thái','Xem']
 };
 
 function renderHeader(group){
@@ -229,7 +246,7 @@ function load(){
     master.indeterminate = false;
     master.disabled = true;
   }
-  tb.innerHTML='<tr><td colspan="10">Đang load dữ liệu ...</td></tr>';
+  tb.innerHTML=`<tr><td colspan="${cfg.group === 'TAX' ? 9 : 10}">Đang load dữ liệu ...</td></tr>`;
 
   fetch(cfg.url).then(r=>r.text()).then(t=>{
     const rows=parseCSV(t);
@@ -238,11 +255,20 @@ function load(){
     const col = getColumnIndexes(headers, cfg.group); // Lấy các chỉ mục cột theo tên cột từ header row
     for(let i=4;i<rows.length;i++){
       const r=rows[i];
-      const d = r[col.Nlap]; // Lấy giá trị cột "Ngày"
-      if(!d) continue;
-      if(y !== 'all' && getYear(d) !== y) continue;
+        const d = cfg.group === 'TAX'
+          ? null
+          : r[col.Nlap];
+      if (cfg.group === 'TAX') {
+        const taxYear = getTaxYear(r[col.KyThue]);
+        if (!taxYear) continue;
+        if (y !== 'all' && taxYear !== y) continue;
+      } else {
+        const d = r[col.Nlap]; // Lấy giá trị cột "Ngày lập"
+        if(!d) continue;
+        if(y !== 'all' && getYear(d) !== y) continue;
+      }
 
-      if(cfg.group==='DV'){
+      if (cfg.group==='DV'){
         const obj = {
           Dgroup: 'DV',
           Noido:r[col.Noido],
@@ -260,7 +286,7 @@ function load(){
 	obj._search = Object.values(obj)
    	 .map(v => v ?? '').join(' ').toLowerCase();
 	origin.push(obj);
-      }else{
+      }else if (cfg.group==='DR') {
         const obj = {
           Dgroup: 'DR',
           Noido:r[col.Noido],
@@ -278,6 +304,23 @@ function load(){
 	obj._search = Object.values(obj)
    	 .map(v => v ?? '').join(' ').toLowerCase();
 	origin.push(obj);
+      }else {
+        const obj = {
+          Dgroup: 'TAX',
+          MaGD: r[col.MaGD],
+          ToKhai: r[col.ToKhai],
+          KyThue: r[col.KyThue],
+          LoaiTK: r[col.LoaiTK],
+          LanNop: r[col.LanNop],
+          LanBS: r[col.LanBS],
+          NgayNop: r[col.NgayNop],
+          Trangthai: r[col.Trangthai],
+          LinkDuPhong: r[col.LinkDuPhong]
+
+        };
+      obj._search = Object.values(obj)
+        .map(v => v ?? '').join(' ').toLowerCase();
+      origin.push(obj);
       }
     }
     render(origin);
@@ -303,14 +346,15 @@ function SafeLink(url, text='xem file'){
 function render(data){
   tb.innerHTML='';
   if(!data.length){
-    tb.innerHTML='<tr><td colspan="10">Không có dữ liệu</td></tr>';
+    const colspan = source.value === 'Tax' ? 9 : 10;
+    tb.innerHTML=`<tr><td colspan="${colspan}">Không có dữ liệu</td></tr>`;
     document.querySelector('tfoot').style.display = 'none'; // Ẩn dòng tổng nếu không có dữ liệu
     return;
   }
   data.forEach(r=>{
     const tr=document.createElement('tr');
 
-    const adRaw = (r.Dgroup==='DV' ? r.Nhaplieu : r.Congtrinh) ?? '';
+    const adRaw = r.Dgroup === 'DV'  ? (r.Nhaplieu ?? '') : (r.Dgroup === 'DR' ? (r.Congtrinh ?? '') : '');
     const adNorm = adRaw.replace(/\s+/g,'').toLowerCase();
 
     if(r.Dgroup === 'DV'){ // DV: chỉ bôi khi ngày lập (check) = NoData
@@ -338,7 +382,7 @@ function render(data){
   <td>${SafeLink(r.Linkview, 'xem')}</td>
   <td><input type="checkbox" class="row-check" checked onchange="SumTongtien()"></td>
   `;
-    }else{
+    }else if (r.Dgroup === 'DR'){
     tr.innerHTML=`
   <td>${r.Noido||''}</td>
   <td>${r.Nlap||''}</td>
@@ -351,10 +395,24 @@ function render(data){
   <td>${SafeLink(r.Linkview, 'xem')}</td>
   <td><input type="checkbox" class="row-check" checked onchange="SumTongtien()"></td>
   `;
+    }else {
+    tr.innerHTML = `
+  <td>${r.MaGD || ''}</td>
+  <td>${r.ToKhai || ''}</td>
+  <td>${r.KyThue || ''}</td>
+  <td>${r.LoaiTK || ''}</td>
+  <td>${r.LanNop || ''}</td>
+  <td>${r.LanBS || ''}</td>
+  <td>${r.NgayNop || ''}</td>
+  <td>${r.Trangthai || ''}</td>
+  <td>${SafeLink(r.LinkDuPhong, 'Xem')}</td>
+  `;
     }
     tb.appendChild(tr);
   });
-  document.querySelector('tfoot').style.display = 'table-footer-group'; // hiển thị dòng tổng sau khi render xong
+  document.querySelector('tfoot').style.display =   data.length && data[0].Dgroup !== 'TAX'
+    ? 'table-footer-group'
+    : 'none'; // hiển thị dòng tổng sau khi render xong, nếu là Tax thì không hiện
   const master = document.getElementById('checkAll');
   if(master) master.disabled = false;
   SumTongtien();
